@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mavluda uchun Maxsus Sovg'a ✨</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Kirish sovg'a ekrani */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #1f1135 0%, #070514 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .gift-box {
+            font-size: 95px;
+            cursor: pointer;
+            animation: bounceGift 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.85));
+            user-select: none;
+            transition: transform 0.3s ease;
+        }
+        .gift-box.opened {
+            animation: popGift 0.6s forwards;
+        }
+        @keyframes bounceGift {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-18px) scale(1.08); }
+        }
+        @keyframes popGift {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.4) rotate(-8deg); }
+            100% { transform: scale(0) rotate(15deg); opacity: 0; }
+        }
+        .intro-text {
+            margin-top: 25px;
+            font-size: 18px;
+            color: #ffd166;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            animation: pulseText 1.8s infinite;
+        }
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+
+        /* Qutidan uchib chiquvchi sovg'alar */
+        .surprise-pop {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 90px;
+            z-index: 90;
+            pointer-events: none;
+            filter: drop-shadow(0 0 25px rgba(255, 182, 193, 0.9));
+        }
+        .surprise-pop.fly {
+            animation: bearPopOut 1.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes bearPopOut {
+            0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+            45% { transform: translate(-50%, -75%) scale(1.45); opacity: 1; }
+            75% { transform: translate(-50%, -70%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -130%) scale(0.5); opacity: 0; }
+        }
+
+        /* Asosiy Karta */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 370px;
+            opacity: 0;
+            transform: scale(0.85) translateY(35px);
+            transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card-container.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .card {
+            position: relative;
+            background: rgba(18, 25, 48, 0.76);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 28px;
+            padding: 28px 20px 22px 20px;
+            text-align: center;
+            border: 1.5px solid rgba(255, 215, 0, 0.5);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(255, 209, 102, 0.15);
+            animation: floatCard 4s ease-in-out infinite;
+        }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* Karta burchagidagi yoqimli ayiqcha va gullar */
+        .badge-bear {
+            position: absolute;
+            top: -26px;
+            right: -10px;
+            font-size: 54px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            animation: waveBear 2.5s ease-in-out infinite;
+            z-index: 20;
+            user-select: none;
+        }
+        .badge-bouquet {
+            position: absolute;
+            top: -22px;
+            left: -10px;
+            font-size: 46px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            animation: swayFlower 3s ease-in-out infinite;
+            z-index: 20;
+            user-select: none;
+        }
+        @keyframes waveBear {
+            0%, 100% { transform: rotate(-6deg) scale(1); }
+            50% { transform: rotate(8deg) scale(1.08); }
+        }
+        @keyframes swayFlower {
+            0%, 100% { transform: rotate(5deg); }
+            50% { transform: rotate(-7deg); }
+        }
+
+        /* Aylanuvchi oltin nurli rasm ramkasi */
+        .photo-wrapper {
+            position: relative;
+            width: 168px;
+            height: 215px;
+            margin: 0 auto 15px auto;
+            border-radius: 22px;
+            padding: 4px;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b, #ff9ff3, #ffd700);
+            background-size: 300% 300%;
+            animation: gradientBorder 4s ease infinite;
+            box-shadow: 0 0 25px rgba(255, 182, 193, 0.45);
+        }
+        @keyframes gradientBorder {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+            display: block;
+        }
+
+        .title-script {
+            font-family: 'Great Vibes', cursive;
+            font-size: 36px;
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        .subtitle {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ffd166;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        #text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #f1f5f9;
+            min-height: 140px;
+            white-space: pre-line;
+            font-weight: 400;
+        }
+        .footer-hint {
+            margin-top: 12px;
+            font-size: 11.5px;
+            color: rgba(255, 209, 102, 0.8);
+            letter-spacing: 0.4px;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- Kirish ekrani -->
+<div id="intro-screen" onclick="startMagic()">
+    <div class="gift-box" id="giftBox">🎁</div>
+    <div class="intro-text">Mavluda, sovg'ani ochish uchun bosing ✨</div>
+</div>
+
+<!-- Qutidan uchib chiquvchi ayiqcha va gullar -->
+<div class="surprise-pop" id="surprisePop">🧸💐</div>
+
+<!-- Asosiy Tabrik Kartasi -->
+<div class="card-container" id="cardContainer">
+    <div class="card">
+        <div class="badge-bouquet">💐</div>
+        <div class="badge-bear">🧸</div>
+        <div class="photo-wrapper">
+            <img src="mavluda.jpg" alt="Mavluda" class="photo">
+        </div>
+        <div class="title-script">Yangi 2027-yil muborak!</div>
+        <div class="subtitle">✨ Qadrli Mavluda ✨</div>
+        <div id="text"></div>
+        <div class="footer-hint">✨ Ekranga bossangiz mushakbozlik otiladi ✨</div>
+    </div>
+</div>
+
+<script>
+    const message = "Kirib kelayotgan yangi yil senga cheksiz quvonch, baxt va omad olib kelsin!\n\nO'qishlaringda ulkan zafarlar, hayotingda esa eng go'zal orzularing ro'yobini tilayman.\n\nYuzingdan tabassum hech qachon arimasin! 🧸🌹✨";
+    let charIndex = 0;
+
+    function typeWriter() {
+        if (charIndex < message.length) {
+            document.getElementById("text").innerHTML += message.charAt(charIndex);
+            charIndex++;
+            setTimeout(typeWriter, 42);
+        }
+    }
+
+    function playMusicBox() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [
+            {f: 659.25, d: 0.25}, {f: 659.25, d: 0.25}, {f: 659.25, d: 0.5},
+            {f: 659.25, d: 0.25}, {f: 659.25, d: 0.25}, {f: 659.25, d: 0.5},
+            {f: 659.25, d: 0.25}, {f: 783.99, d: 0.25}, {f: 523.25, d: 0.35}, {f: 587.33, d: 0.15}, {f: 659.25, d: 0.8},
+            {f: 698.46, d: 0.25}, {f: 698.46, d: 0.25}, {f: 698.46, d: 0.35}, {f: 698.46, d: 0.15},
+            {f: 698.46, d: 0.25}, {f: 659.25, d: 0.25}, {f: 659.25, d: 0.25}, {f: 659.25, d: 0.25},
+            {f: 659.25, d: 0.25}, {f: 587.33, d: 0.25}, {f: 587.33, d: 0.25}, {f: 659.25, d: 0.25}, {f: 587.33, d: 0.5}, {f: 783.99, d: 0.6}
+        ];
+
+        let time = ctx.currentTime + 0.1;
+        notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, time);
+            gain.gain.setValueAtTime(0.12, time);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + n.d + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(time);
+            osc.stop(time + n.d + 0.4);
+            time += n.d + 0.06;
+        });
+    }
+
+    let opened = false;
+    function startMagic() {
+        if (opened) return;
+        opened = true;
+
+        document.getElementById("giftBox").classList.add("opened");
+        document.getElementById("surprisePop").classList.add("fly");
+        playMusicBox();
+
+        // Markazdan gullar va mushakbozlik otilishi
+        createFirework(window.innerWidth * 0.5, window.innerHeight * 0.45, true);
+        setTimeout(() => createFirework(window.innerWidth * 0.25, window.innerHeight * 0.3, false), 350);
+        setTimeout(() => createFirework(window.innerWidth * 0.75, window.innerHeight * 0.3, false), 550);
+
+        setTimeout(() => {
+            const intro = document.getElementById("intro-screen");
+            intro.style.opacity = "0";
+            setTimeout(() => intro.style.display = "none", 700);
+            document.getElementById("cardContainer").classList.add("show");
+            setTimeout(typeWriter, 500);
+        }, 750);
+    }
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let snowflakes = [];
+    for (let i = 0; i < 70; i++) {
+        snowflakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1,
+            speed: Math.random() * 1.2 + 0.4,
+            opacity: Math.random() * 0.7 + 0.3
+        });
+    }
+
+    let particles = [];
+    const colors = ['#ffd700', '#ff6b6b', '#ff9ff3', '#ffe66d', '#4ecdc4', '#ffffff'];
+    const giftEmojis = ['🧸', '🌹', '🌸', '✨', '💐', '❄️'];
+
+    function createFirework(x, y, withEmojis = false) {
+        for (let i = 0; i < 42; i++) {
+            const angle = (Math.PI * 2 * i) / 42;
+            const velocity = Math.random() * 4.8 + 1.5;
+            particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * velocity,
+                vy: Math.sin(angle) * velocity - 1,
+                alpha: 1,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: Math.random() * 3 + 1.5,
+                emoji: (withEmojis && i % 4 === 0) ? giftEmojis[Math.floor(Math.random() * giftEmojis.length)] : null
+            });
+        }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+        if (opened) {
+            createFirework(e.clientX, e.clientY, true);
+        }
+    });
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        snowflakes.forEach(f => {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+            ctx.fill();
+            f.y += f.speed;
+            f.x += Math.sin(f.y * 0.015) * 0.4;
+            if (f.y > canvas.height) {
+                f.y = -5;
+                f.x = Math.random() * canvas.width;
+            }
+        });
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.06;
+            p.alpha -= 0.016;
+            if (p.alpha <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                if (p.emoji) {
+                    ctx.font = "22px Arial";
+                    ctx.fillText(p.emoji, p.x, p.y);
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+</script>
+
+</body>
+</html>
